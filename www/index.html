@@ -247,6 +247,25 @@ h1{margin:0;text-align:center;line-height:1.05}
 #lkTip{font-size:22px;max-width:340px;line-height:1.25;opacity:.95}
 #lkBtn{width:86%;padding:16px;font-size:26px;display:none}
 .trackBtn{display:none;border:0;border-radius:18px;background:rgba(255,255,255,.75);color:var(--ink);font-family:inherit;font-weight:800;font-size:15px;padding:6px 14px;cursor:pointer}
+.topicSeg{margin:2px 2px 0}.topicSeg button{font-size:15px;padding:11px 0}
+.grid2 .bigbtn.asl{font-size:19px;padding:10px 4px;gap:2px;line-height:1.1;text-align:center}
+.asl .aic{font-size:30px;line-height:1}
+.bw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;width:100%}
+.bw .op{font-size:30px;color:var(--orange3)}
+.blk{display:inline-flex;flex-wrap:wrap;gap:3px;align-items:flex-end;justify-content:center;max-width:158px;min-width:34px;min-height:44px;background:#f4f7ff;border:2px dashed #cfd7f5;border-radius:12px;padding:6px}
+.blk i{display:block;border-radius:4px}
+.blk .rod{width:11px;height:40px;background:linear-gradient(180deg,#5aa9ff,#2f7fe6)}
+.blk .un{width:11px;height:11px;background:#ffb347}
+.blk .flat{width:38px;height:38px;background:#8c6bff;border-radius:6px}
+.blk .gone{opacity:.2;filter:grayscale(1)}
+.blk .new{box-shadow:0 0 0 3px #ffc400;animation:pop .35s}
+.anote{width:100%;text-align:center;font-size:19px;font-weight:800;color:var(--blue3);background:#fff9d6;border-radius:14px;padding:6px 8px;margin-top:4px}
+.house{display:flex;flex-direction:column;align-items:center;margin:2px 0}
+.roof{width:0;height:0;border-left:70px solid transparent;border-right:70px solid transparent;border-bottom:54px solid #f25555;position:relative}
+.roof b{position:absolute;left:-30px;top:14px;width:60px;text-align:center;font-size:28px;color:#fff}
+.rooms{display:flex;gap:6px}
+.rooms span{width:64px;height:54px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;background:#e6efff;border:3px solid #5aa9ff;border-radius:6px}
+.hlines{width:100%;text-align:center;font-size:21px;font-weight:800;line-height:1.5}
 </style>
 </head>
 <body>
@@ -266,8 +285,9 @@ h1{margin:0;text-align:center;line-height:1.05}
   <div class="homeWrap">
     <div>
       <div class="mascot">🦉</div>
-      <h1 class="title">Karra Jadval<br>Sarguzashti</h1>
+      <h1 class="title" id="homeTitle">Karra Jadval<br>Sarguzashti</h1>
     </div>
+    <div class="seg topicSeg" id="topicSeg"><button data-t="mul" class="on">✖️ Karra jadval</button><button data-t="as">➕➖ Qo'shish-ayirish</button></div>
     <div class="menu">
       <button class="bigbtn green" data-go="learnsel"><span class="ic">📚</span>O'rganamiz</button>
       <button class="bigbtn blue" data-go="practice"><span class="ic">✏️</span>Mashq qilamiz</button>
@@ -282,7 +302,7 @@ h1{margin:0;text-align:center;line-height:1.05}
 <!-- LEARN: pick -->
 <section id="s-learnsel" class="screen" data-music="0">
   <div class="head"><button class="round back">⬅️</button><h2>📚 O'rganamiz</h2><div class="sp"></div></div>
-  <p class="note">Qaysi jadvalni o'rganamiz? Birini tanla!</p>
+  <p class="note" id="lsNote">Qaysi jadvalni o'rganamiz? Birini tanla!</p>
   <div class="grid2" id="learnGrid"></div>
 </section>
 
@@ -382,6 +402,8 @@ var DB=null;
 try{DB=JSON.parse(localStorage.getItem('karra_v1'))}catch(e){}
 if(!DB||!DB.profiles){DB={profiles:[],current:null,muted:false}}
 if(!DB.rest)DB.rest={play:0,lockUntil:0,last:0,warned:false};
+if(DB.topic!=='as')DB.topic='mul';
+function TOPIC(){return DB.topic==='as'?'as':'mul'}
 function save(){try{localStorage.setItem('karra_v1',JSON.stringify(DB))}catch(e){}}
 function cur(){for(var i=0;i<DB.profiles.length;i++){if(DB.profiles[i].id===DB.current)return DB.profiles[i]}return null}
 function rnd(n){return Math.floor(Math.random()*n)}
@@ -532,6 +554,10 @@ function refreshHome(){
   $('#profChip .av').textContent=p?p.avatar:'🙂';
   $('#profChip .nm').textContent=p?p.name:'Profil';
   $('#muteBtn').textContent=DB.muted?'🔇':'🔊';
+  var as=TOPIC()==='as';
+  $$('#topicSeg button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===TOPIC())});
+  $('#homeTitle').innerHTML=as?'Qo\'shish-ayirish<br>Sarguzashti':'Karra Jadval<br>Sarguzashti';
+  $('.mascot').textContent=as?'🦊':'🦉';
 }
 function modalOpen(){return $('#modal').classList.contains('on')}
 function closeModal(){$('#modal').classList.remove('on')}
@@ -589,6 +615,8 @@ document.addEventListener('visibilitychange',function(){
 /* ---------- learn ---------- */
 function openLearnSel(){
   var p=cur(),h='';
+  if(TOPIC()==='as'){openLearnSelAS(p);return}
+  $('#lsNote').textContent='Qaysi jadvalni o\'rganamiz? Birini tanla!';
   for(var n=2;n<=9;n++){
     var done=p&&p.learn[n]&&p.learn[n].best>=8;
     h+='<button class="bigbtn green" data-n="'+n+'">'+n+' × '+n+'<small>'+(done?'⭐ o\'rganilgan':LI[n].short)+'</small></button>';
@@ -669,6 +697,7 @@ function chainText(n,k){
   return '';
 }
 function openLearn(n){
+  learnTop='mul';$('#rows').style.display='';$('#hideBtn').style.display='';
   learnN=n;hop=1;hidden=false;
   $('#learnTitle').textContent=n+' ko\'paytirish jadvali';
   $('#actTitle').textContent=LI[n].t;
@@ -699,7 +728,7 @@ function setHop(k){
     $$('#act [data-k]').forEach(function(e){e.onclick=function(){setHop(+e.getAttribute('data-k'))}});
   }
 }
-$('#hopBtn').addEventListener('click',function(){setHop(hop>=10?1:hop+1)});
+$('#hopBtn').addEventListener('click',function(){if(learnTop==='as')asNext();else setHop(hop>=10?1:hop+1)});
 $('#hideBtn').addEventListener('click',function(){
   var r=$('#rows');hidden=!r.classList.contains('hide');
   r.classList.toggle('hide',hidden);
@@ -707,7 +736,7 @@ $('#hideBtn').addEventListener('click',function(){
   $('#hideBtn').textContent=hidden?'👀 Javoblarni ko\'rsat':'🙈 Javoblarni yashir';
 });
 $('#learnQuiz').addEventListener('click',function(){
-  startGame({mode:'learn',scope:'single',n:learnN,total:10});
+  startGame({mode:'learn',scope:'single',n:learnN,total:10,topic:learnTop});
 });
 
 /* ---------- select (practice/contest) ---------- */
@@ -724,6 +753,7 @@ function openSelect(mode){
 }
 function renderSelect(){
   $$('#seg button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===cfgSel.scope)});
+  if(TOPIC()==='as'){renderSelectAS();return}
   $('#selNote').textContent=cfgSel.scope==='single'?'Faqat tanlangan jadvaldan savollar beriladi.':'Tanlangan songacha bo\'lgan barcha jadvallardan savollar beriladi.';
   var h='';
   for(var n=2;n<=9;n++){
@@ -759,7 +789,7 @@ function sessAdd(p,x){
   getTot(p);life(p);                       /* avval eski o'yinlardan hisoblab olinadi */
   p.sessions.push(x);
   while(p.sessions.length>MAX_SESSIONS)p.sessions.shift();
-  var L=p.life;if(L[x.type]!==undefined)L[x.type]++;L.secs+=x.dur||0;
+  var L=x.topic==='as'?lifeA(p):p.life;if(L[x.type]!==undefined)L[x.type]++;L.secs+=x.dur||0;
   if(x.type==='contest'||x.type==='champ'){
     var T=p.totals;T.pts+=x.score;T.games++;if(x.score>T.best)T.best=x.score;if(x.type==='contest'&&x.score>T.bc)T.bc=x.score;
   }
@@ -771,8 +801,9 @@ function startGame(cfg){
   endTimers();resFrom='';
   G={mode:cfg.mode,scope:cfg.scope,n:cfg.n,total:cfg.total||10,secs:cfg.secs||60,
      q:0,correct:0,wrong:0,streak:0,best:0,locked:false,over:false,last:null,used:{},
-     t0:Date.now(),timer:null,nt:null,order:null,cur:null};
-  if(G.mode==='learn'){var o=[];for(var i=1;i<=10;i++)o.push(i);G.order=shuffle(o)}
+     t0:Date.now(),timer:null,nt:null,order:null,cur:null,topic:cfg.topic==='as'?'as':'mul'};
+  if(G.topic==='as')G.lvs=G.mode==='learn'?[LQ[G.n]]:(G.scope==='single'?[G.n]:range(1,G.n));
+  if(G.mode==='learn'&&G.topic!=='as'){var o=[];for(var i=1;i<=10;i++)o.push(i);G.order=shuffle(o)}
   var contest=G.mode==='contest';
   $('#gProg').classList.toggle('time',contest);$('#gProg').classList.remove('low');
   $('#gProg i').style.width=contest?'100%':'0%';
@@ -797,6 +828,7 @@ function weightFor(p,a,b){
 }
 function pickQ(){
   var p=cur(),a,b;
+  if(G.topic==='as')return asPick(G.lvs,G.used,G.last,p);
   if(G.mode==='learn'){a=G.n;b=G.order[G.q];return {a:a,b:b,t:a}}
   var tables=[];
   if(G.scope==='single')tables=[G.n];else for(var n=2;n<=G.n;n++)tables.push(n);
@@ -825,14 +857,15 @@ function updateScore(){
 function nextQ(){
   if(!G||G.over)return;
   if(G.mode!=='contest'&&G.q>=G.total){finish();return}
-  var q=pickQ(),flip=(G.mode!=='learn')&&rnd(2)===1;
-  G.cur=q;G.last=q.a+'x'+q.b;G.used[G.last]=1;G.locked=false;
+  var q=pickQ(),flip=(G.mode!=='learn')&&!q.op&&rnd(2)===1;
+  G.cur=q;G.last=qKey(q);G.used[G.last]=1;G.locked=false;
   var x=flip?q.b:q.a,y=flip?q.a:q.b;
-  $('#qBox').innerHTML=x+' × '+y+' = ?';
+  $('#qBox').innerHTML=q.op?q.a+opStr(q.op)+q.b+' = ?':x+' × '+y+' = ?';
+  $('#qBox').style.fontSize=q.op?'40px':'';
   if(G.mode==='contest'){/* qInfo shows time */}
   else{$('#qInfo').textContent='Savol '+(G.q+1)+' / '+G.total;$('#gProg i').style.width=(G.q/G.total*100)+'%'}
   updateScore();
-  var ch=choices(q.a,q.b),h='';
+  var ch=q.op?choicesAS(q):choices(q.a,q.b),h='';
   ch.forEach(function(v,i){h+='<button class="bigbtn '+['blue','orange','purple','teal'][i]+'" data-v="'+v+'">'+v+'</button>'});
   $('#answers').innerHTML=h;
   $$('#answers button').forEach(function(b){b.onclick=function(){answer(b,+b.getAttribute('data-v'))}});
@@ -845,14 +878,13 @@ var GOOD=['🌟','🎉','👏','😄','🦄','🚀'],BAD=['🤔','💪','🙂'];
 function answer(btn,v){
   if(!G||G.locked||G.over)return;
   G.locked=true;
-  var q=G.cur,ok=(v===q.a*q.b),p=cur();
-  var key=Math.min(q.a,q.b)+'x'+Math.max(q.a,q.b);
-  var f=p.facts[key]||(p.facts[key]={c:0,w:0});
-  var t=p.tables[q.t]||(p.tables[q.t]={c:0,w:0});
+  var q=G.cur,right=qAns(q),ok=(v===right),p=cur();
+  var rc=recFor(p,q),f=rc.f,t=rc.t;
   G.q++;
   if(ok){f.c++;t.c++;G.correct++;G.streak++;if(G.streak>G.best)G.best=G.streak;if(btn)btn.classList.add('ok');Snd.right();cheer(GOOD[rnd(GOOD.length)])}
   else{f.w++;t.w++;G.wrong++;G.streak=0;if(btn)btn.classList.add('bad');Snd.wrong();cheer(BAD[rnd(BAD.length)]);
-    $$('#answers button').forEach(function(b){if(+b.getAttribute('data-v')===q.a*q.b)b.classList.add('ok');else if(b!==btn)b.classList.add('dim')})}
+    $$('#answers button').forEach(function(b){if(+b.getAttribute('data-v')===right)b.classList.add('ok');else if(b!==btn)b.classList.add('dim')})}
+  rc.done();
   if(G.best>(p.bestStreak||0))p.bestStreak=G.best;
   save();updateScore();
   G.nt=setTimeout(function(){G.nt=null;if(G&&!G.over)nextQ()},ok?750:1300);
@@ -862,10 +894,11 @@ function finish(){
   G.over=true;endTimers();
   var p=cur(),total=G.correct+G.wrong;
   var s={type:G.mode,scope:G.scope,n:G.n,secs:G.mode==='contest'?G.secs:0,date:Date.now(),
-         correct:G.correct,total:total,dur:Math.round((Date.now()-G.t0)/1000),score:G.mode==='contest'?G.correct*10:0,best:G.best};
+         correct:G.correct,total:total,dur:Math.round((Date.now()-G.t0)/1000),score:G.mode==='contest'?G.correct*10:0,best:G.best,topic:G.topic};
   sessAdd(p,s);
   if(G.mode==='learn'){
-    var L=p.learn[G.n]||(p.learn[G.n]={sessions:0,best:0});
+    var LB=G.topic==='as'?asd(p).learn:p.learn;
+    var L=LB[G.n]||(LB[G.n]={sessions:0,best:0});
     L.sessions++;if(G.correct>L.best)L.best=G.correct;
   }
   save();onPush(p);showResult(s);
@@ -890,36 +923,308 @@ function showResult(s){
        (rank?'<p>Reytingdagi o\'rning: <b>'+rank+'</b></p>':'');
   }else{
     h+='<div class="big">'+s.correct+' / '+s.total+'</div><p>To\'g\'ri javoblar</p>';
-    if(s.type==='learn'&&s.correct>=8)h+='<p>🎓 Bu jadval o\'rganildi!</p>';
+    if(s.type==='learn'&&s.correct>=8)h+='<p>🎓 Bu '+(G.topic==='as'?'dars':'jadval')+' o\'rganildi!</p>';
   }
   h+='<button class="bigbtn green" id="rAgain">🔁 Yana o\'ynash</button>'+
-     (s.type==='learn'?'<button class="bigbtn teal" id="rLearn">📚 Jadvalga qaytish</button>':'<button class="bigbtn blue" id="rSel">🧮 Boshqa jadval</button>')+
+     (s.type==='learn'?'<button class="bigbtn teal" id="rLearn">📚 '+(G.topic==='as'?'Darsga':'Jadvalga')+' qaytish</button>':'<button class="bigbtn blue" id="rSel">🧮 '+(G.topic==='as'?'Boshqa tur':'Boshqa jadval')+'</button>')+
      '<button class="bigbtn orange" id="rHome">🏠 Bosh sahifa</button>';
   $('#resBody').innerHTML=h;
   go('result');
   if(stars>=2)confetti();
-  $('#rAgain').onclick=function(){startGame({mode:G.mode,scope:G.scope,n:G.n,total:10,secs:G.secs})};
+  $('#rAgain').onclick=function(){startGame({mode:G.mode,scope:G.scope,n:G.n,total:10,secs:G.secs,topic:G.topic})};
   var l=$('#rLearn');if(l)l.onclick=function(){go('learn')};
   var r=$('#rSel');if(r)r.onclick=function(){openSelect(G.mode)};
   $('#rHome').onclick=function(){go('home');refreshHome()};
 }
 
+/* ---------- Qo'shish va ayirish (2 xonali, musbat sonlar) ---------- */
+function range(a,b){var r=[];for(var i=a;i<=b;i++)r.push(i);return r}
+function ri(a,b){return a+rnd(b-a+1)}
+function qAns(q){return q.op==='+'?q.a+q.b:(q.op==='-'?q.a-q.b:q.a*q.b)}
+function qKey(q){return q.op?q.a+q.op+q.b:q.a+'x'+q.b}
+function opStr(o){return o==='+'?' + ':' − '}
+function asd(p){if(!p.as)p.as={lv:{},learn:{},miss:{}};return p.as}
+function lifeA(p){if(!p.lifeA)p.lifeA={learn:0,practice:0,contest:0,champ:0,secs:0};return p.lifeA}
+/* statistika yozuvi: ko'paytirish ham, qo'shish-ayirish ham shu orqali */
+function recFor(p,q){
+  if(!q.op){
+    var key=Math.min(q.a,q.b)+'x'+Math.max(q.a,q.b),t0=(q.t!==undefined?q.t:q.a);
+    return {f:p.facts[key]||(p.facts[key]={c:0,w:0}),t:p.tables[t0]||(p.tables[t0]={c:0,w:0}),done:function(){}};
+  }
+  var A=asd(p),k=qKey(q);
+  var f=A.miss[k]||{c:0,w:0,a:q.a,b:q.b,o:q.op,lv:q.t};
+  var t=A.lv[q.t]||(A.lv[q.t]={c:0,w:0});
+  return {f:f,t:t,done:function(){
+    if(f.w>0||A.miss[k]){
+      A.miss[k]=f;
+      var ks=Object.keys(A.miss);
+      if(ks.length>80){ks.sort(function(x,y){var a=A.miss[x],b=A.miss[y];return (a.w-a.c)-(b.w-b.c)});delete A.miss[ks[0]]}
+    }
+  }};
+}
+/* 8 daraja */
+var ASL=[null,
+ {ic:'➕',nm:'Oson qo\'shish',ex:'23 + 14'},
+ {ic:'➖',nm:'Oson ayirish',ex:'58 − 23'},
+ {ic:'🎁',nm:'O\'tish bilan',ex:'47 + 38'},
+ {ic:'🔨',nm:'Qarz bilan',ex:'62 − 27'},
+ {ic:'🔀',nm:'Aralash oson',ex:'o\'tishsiz'},
+ {ic:'🌀',nm:'Aralash qiyin',ex:'o\'tish bilan'},
+ {ic:'🎯',nm:'Hammasi',ex:'99 gacha'},
+ {ic:'💯',nm:'Yuzdan oshadi',ex:'78 + 45'}];
+function genBase(lv){
+  var ta,tb,ua,ub,a,b;
+  if(lv===1){ta=ri(1,8);tb=ri(1,9-ta);ua=ri(0,9);ub=ri(0,9-ua);return {a:ta*10+ua,b:tb*10+ub,op:'+'}}
+  if(lv===3){ta=ri(1,7);tb=ri(1,8-ta);ua=ri(1,9);ub=ri(10-ua,9);return {a:ta*10+ua,b:tb*10+ub,op:'+'}}
+  if(lv===2){do{tb=ri(1,9);ta=ri(tb,9);ua=ri(0,9);ub=ri(0,ua)}while(ta===tb&&ua===ub);return {a:ta*10+ua,b:tb*10+ub,op:'-'}}
+  if(lv===4){tb=ri(1,8);ta=ri(tb+1,9);ub=ri(1,9);ua=ri(0,ub-1);return {a:ta*10+ua,b:tb*10+ub,op:'-'}}
+  a=ri(10,99);b=ri(Math.max(10,100-a),99);return {a:a,b:b,op:'+'};
+}
+function genAS(lv){
+  var r;
+  if(lv===5)r=genBase(rnd(2)?1:2);
+  else if(lv===6)r=genBase(rnd(2)?3:4);
+  else if(lv===7)r=genBase(ri(1,4));
+  else r=genBase(lv);
+  r.t=lv;return r;
+}
+function choicesAS(q){
+  var ans=qAns(q),set={},arr=[ans];set[ans]=1;
+  var typ=q.op==='+'?ans-10:ans+10;
+  var pool=[typ].concat(shuffle([ans+10,ans-10,ans+1,ans-1,ans+2,ans-2,ans+11,ans-11,ans+9,ans-9]));
+  for(var i=0;i<pool.length&&arr.length<4;i++){var v=pool[i];if(v>0&&!set[v]){set[v]=1;arr.push(v)}}
+  while(arr.length<4){var v2=ans+rnd(21)-10;if(v2>0&&!set[v2]){set[v2]=1;arr.push(v2)}}
+  return shuffle(arr);
+}
+function asPick(lvs,used,last,p){
+  var A=asd(p);
+  if(Math.random()<.3){
+    var ks=Object.keys(A.miss).filter(function(k){var m=A.miss[k];return m.w>m.c&&lvs.indexOf(m.lv)>=0&&!used[k]&&k!==last});
+    if(ks.length){var m=A.miss[ks[rnd(ks.length)]];return {a:m.a,b:m.b,op:m.o,t:m.lv}}
+  }
+  for(var i=0;i<30;i++){
+    var q=genAS(lvs[rnd(lvs.length)]),k2=qKey(q);
+    if(k2!==last&&!used[k2])return q;
+  }
+  return genAS(lvs[rnd(lvs.length)]);
+}
+/* mashq/musobaqa tanlovi */
+function renderSelectAS(){
+  var h='';
+  for(var n=1;n<=8;n++){
+    var d=ASL[n];
+    h+='<button class="bigbtn asl '+BTNCOL[n-1]+'" data-n="'+n+'"><span class="aic">'+d.ic+'</span>'+d.nm+'<small>'+(cfgSel.scope==='single'?d.ex:(n===1?'faqat shu daraja':'1 dan '+n+' gacha'))+'</small></button>';
+  }
+  $('#selNote').textContent=cfgSel.scope==='single'?'Faqat tanlangan turdagi misollar beriladi.':'Tanlangan darajagacha bo\'lgan barcha turlardan misollar beriladi.';
+  $('#selGrid').innerHTML=h;
+  $$('#selGrid button').forEach(function(b){b.onclick=function(){
+    startGame({mode:cfgSel.mode,scope:cfgSel.scope,n:+b.getAttribute('data-n'),total:10,secs:cfgSel.secs,topic:'as'});
+  }});
+}
+/* ---- 8 ta dars ---- */
+var LQ={1:1,2:3,3:2,4:4,5:7,6:3,7:7,8:8};      /* dars -> sinov darajasi */
+var LEX={1:1,2:3,3:2,4:4,5:7,6:3,7:1,8:8};     /* dars -> misol turi */
+var ASD=[null,
+ {ic:'🧱',nm:'Kubiklar',ex:'23 + 14',t:'🧱 Kubiklar bilan qo\'shamiz',tip:'O\'nlik — uzun tayoqcha, birlik — kichik kub. Avval o\'nliklarni, keyin birliklarni qo\'shamiz!'},
+ {ic:'🎁',nm:'O\'nlik yasash',ex:'47 + 38',t:'🎁 O\'nlik yasaymiz',tip:'10 ta birlik bitta o\'nlikka aylanadi. Shunda qo\'shish oson bo\'ladi!'},
+ {ic:'✂️',nm:'Olib tashlash',ex:'58 − 23',t:'✂️ Olib tashlaymiz',tip:'Avval o\'nliklarni, keyin birliklarni olib tashlaymiz.'},
+ {ic:'🔨',nm:'O\'nlikni sindirish',ex:'62 − 27',t:'🔨 O\'nlikni sindiramiz',tip:'Birlik yetmasa, bitta o\'nlikni sindirib 10 ta birlik olamiz!'},
+ {ic:'🦘',nm:'Sakrashlar',ex:'sonlar chizig\'i',t:'🦘 Sonlar chizig\'ida sakraymiz',tip:'Avval o\'nliklar bilan katta sakrash, keyin birliklar bilan kichik sakrash.'},
+ {ic:'🎯',nm:'To\'ldirish hiylasi',ex:'yaxlit o\'nlik',t:'🎯 O\'nlikka to\'ldirish hiylasi',tip:'Bir sonni yaxlit o\'nlikka to\'ldir, kerakli qismini ikkinchisidan ol. Hisoblash osonlashadi!'},
+ {ic:'🏠',nm:'Sonlar uyi',ex:'qo\'shish ↔ ayirish',t:'🏠 Sonlar oilasi uyi',tip:'Uchta son bitta uyda yashaydi. Qo\'shishni bilsang, ayirishni ham bilasan!'},
+ {ic:'💯',nm:'Yuzga yetamiz',ex:'78 + 45',t:'💯 Yuzga yetamiz',tip:'10 ta o\'nlik — bitta yuzlik! Shunda yig\'indi 100 dan oshadi.'}];
+var learnTop='mul',asL=null;
+function openLearnSelAS(p){
+  $('#lsNote').textContent='Qaysi darsni o\'rganamiz? Birini tanla!';
+  var A=asd(p),h='';
+  for(var n=1;n<=8;n++){
+    var d=ASD[n],done=A.learn[n]&&A.learn[n].best>=8;
+    h+='<button class="bigbtn green asl" data-n="'+n+'"><span class="aic">'+d.ic+'</span>'+d.nm+'<small>'+(done?'⭐ o\'rganilgan':d.ex)+'</small></button>';
+  }
+  $('#learnGrid').innerHTML=h;
+  $$('#learnGrid button').forEach(function(b){b.onclick=function(){openAsLesson(+b.getAttribute('data-n'))}});
+  go('learnsel');
+}
+function bl(o){
+  o=o||{};var s='<span class="blk">',i,c;
+  for(i=0;i<(o.h||0);i++)s+='<i class="flat'+(i>=o.h-(o.nh||0)?' new':'')+'"></i>';
+  for(i=0;i<(o.t||0);i++){c='rod';if(i>=o.t-(o.nt||0))c+=' new';if(i<(o.gt||0))c+=' gone';s+='<i class="'+c+'"></i>'}
+  for(i=0;i<(o.u||0);i++){c='un';if(i>=o.u-(o.nu||0))c+=' new';if(i<(o.gu||0))c+=' gone';s+='<i class="'+c+'"></i>'}
+  return s+'</span>';
+}
+function bw(){return '<div class="bw">'+Array.prototype.slice.call(arguments).join('')+'</div>'}
+function opx(c){return '<b class="op">'+c+'</b>'}
+function an(t){return '<div class="anote">'+t+'</div>'}
+function bch(items){
+  var s='<div class="chain8">';
+  items.forEach(function(it){s+=it.o?'<span>'+it.o+'</span>':'<div class="bub'+(it.big?' big':'')+'">'+it.v+'</div>'});
+  return s+'</div>';
+}
+function asEx(n){return genAS(LEX[n])}
+function asBuild(n,e){
+  var a=e.a,b=e.b,ta=Math.floor(a/10),ua=a%10,tb=Math.floor(b/10),ub=b%10,r=qAns(e),S=[],rs=-1;
+  var two=bw(bl({t:ta,u:ua}),opx('+'),bl({t:tb,u:ub}));
+  if(n===1){
+    S.push({v:two,s:'Ikkala sonni kubiklar bilan ko\'ramiz: '+a+' va '+b+'.'});
+    S.push({v:bw(bl({t:ta}),opx('+'),bl({t:tb}),opx('='),bl({t:ta+tb}))+an(ta+' + '+tb+' = '+(ta+tb)+' o\'nlik'),s:'1-qadam: avval o\'nliklarni qo\'shamiz.'});
+    S.push({v:bw(bl({u:ua}),opx('+'),bl({u:ub}),opx('='),bl({u:ua+ub}))+an(ua+' + '+ub+' = '+(ua+ub)+' birlik'),s:'2-qadam: endi birliklarni qo\'shamiz.'});
+    S.push({v:bw(bl({t:ta+tb,u:ua+ub}))+an((ta+tb)+' o\'nlik va '+(ua+ub)+' birlik = '+r),s:a+' + '+b+' = '+r+' 🎉'});
+    rs=3;
+  }else if(n===2){
+    var s2=ua+ub;
+    S.push({v:two,s:'Ikkala sonni kubiklar bilan ko\'ramiz: '+a+' va '+b+'.'});
+    S.push({v:bw(bl({u:ua}),opx('+'),bl({u:ub}),opx('='),bl({u:s2}))+an(ua+' + '+ub+' = '+s2+' birlik — 10 dan ko\'p!'),s:'1-qadam: birliklarni qo\'shamiz. Ko\'p chiqdi! 😮'});
+    S.push({v:bw(bl({t:1,u:s2-10,nt:1}))+an('10 birlik = 1 o\'nlik 🎁 · qoldi: '+(s2-10)+' birlik'),s:'2-qadam: 10 ta birlikni bitta o\'nlikka almashtiramiz.'});
+    S.push({v:bw(bl({t:ta}),opx('+'),bl({t:tb}),opx('+'),bl({t:1,nt:1}),opx('='),bl({t:ta+tb+1}))+an(ta+' + '+tb+' + 1 = '+(ta+tb+1)+' o\'nlik'),s:'3-qadam: o\'nliklarni qo\'shamiz, yangi o\'nlikni ham unutmaymiz!'});
+    S.push({v:bw(bl({t:ta+tb+1,u:s2-10}))+an((ta+tb+1)+' o\'nlik va '+(s2-10)+' birlik = '+r),s:a+' + '+b+' = '+r+' 🎉'});
+    rs=4;
+  }else if(n===3){
+    S.push({v:bw(bl({t:ta,u:ua})),s:'Katta son — '+a+'. Undan '+b+' ni olib tashlaymiz.'});
+    S.push({v:bw(bl({t:ta,u:ua,gt:tb}))+an(ta+' − '+tb+' = '+(ta-tb)+' o\'nlik'),s:'1-qadam: o\'nliklarni olib tashlaymiz (xira bo\'lganlar ketdi).'});
+    S.push({v:bw(bl({t:ta,u:ua,gt:tb,gu:ub}))+an(ua+' − '+ub+' = '+(ua-ub)+' birlik'),s:'2-qadam: endi birliklarni olib tashlaymiz.'});
+    S.push({v:bw(bl({t:ta-tb,u:ua-ub}))+an((ta-tb)+' o\'nlik va '+(ua-ub)+' birlik = '+r),s:a+' − '+b+' = '+r+' 🎉'});
+    rs=3;
+  }else if(n===4){
+    S.push({v:bw(bl({t:ta,u:ua}))+an(ua+' dan '+ub+' ni ayirib bo\'lmaydi! 🤔'),s:'Katta son — '+a+'. Undan '+b+' ni olib tashlaymiz.'});
+    S.push({v:bw(bl({t:ta-1,u:ua+10,nu:10}))+an('1 o\'nlik = 10 birlik. Endi '+(ua+10)+' ta birlik bor'),s:'1-qadam: bitta o\'nlikni sindiramiz! 🔨'});
+    S.push({v:bw(bl({t:ta-1,u:ua+10,gu:ub}))+an((ua+10)+' − '+ub+' = '+(ua+10-ub)+' birlik'),s:'2-qadam: birliklarni olib tashlaymiz.'});
+    S.push({v:bw(bl({t:ta-1,u:ua+10-ub,gt:tb}))+an((ta-1)+' − '+tb+' = '+(ta-1-tb)+' o\'nlik'),s:'3-qadam: o\'nliklarni olib tashlaymiz.'});
+    S.push({v:bw(bl({t:ta-1-tb,u:ua+10-ub}))+an((ta-1-tb)+' o\'nlik va '+(ua+10-ub)+' birlik = '+r),s:a+' − '+b+' = '+r+' 🎉'});
+    rs=4;
+  }else if(n===5){
+    var sy=e.op==='+'?'+':'−',tens=tb*10,mid=e.op==='+'?a+tens:a-tens;
+    S.push({v:bch([{v:a,big:1}]),s:'Sonlar chizig\'ida '+a+' dan boshlaymiz. '+(e.op==='+'?'Oldinga':'Orqaga')+' sakraymiz!'});
+    S.push({v:bch([{v:a},{o:sy+tens+' 🦘'},{v:mid,big:1}]),s:'1-qadam: o\'nliklar bilan katta sakrash ('+sy+tens+').'});
+    S.push({v:bch([{v:a},{o:sy+tens},{v:mid},{o:sy+ub+' 🐸'},{v:r,big:1}])+an(a+opStr(e.op)+b+' = '+r),s:'2-qadam: birliklar bilan kichik sakrash ('+sy+ub+'). Yetib keldik! 🎉'});
+    rs=2;
+  }else if(n===6){
+    var need=10-ua,a2=a+need,b2=b-need;
+    S.push({v:bch([{v:a},{o:'+'},{v:b}]),s:'Qo\'shishimiz kerak: '+a+' + '+b+'. Hiyla bilan oson qilamiz!'});
+    S.push({v:bch([{v:a},{o:'+'+need},{v:a2,big:1}])+an(a+' ni yaxlit o\'nlikka to\'ldirish uchun '+need+' kerak'),s:'1-qadam: '+a+' ni '+a2+' gacha to\'ldiramiz.'});
+    S.push({v:bch([{v:b},{o:'−'+need},{v:b2,big:1}])+an('To\'ldirgan '+need+' ni '+b+' dan olamiz'),s:'2-qadam: shu '+need+' ni ikkinchi sondan olamiz.'});
+    S.push({v:bch([{v:a2},{o:'+'},{v:b2},{o:'='},{v:r,big:1}])+an(a2+' + '+b2+' = '+r),s:'Endi oson: '+a2+' + '+b2+' = '+r+' 🎉'});
+    rs=3;
+  }else if(n===7){
+    var hs='<div class="house"><div class="roof"><b>'+r+'</b></div><div class="rooms"><span>'+a+'</span><span>'+b+'</span></div></div>';
+    var ln=[a+' + '+b+' = '+r,b+' + '+a+' = '+r,r+' − '+a+' = '+b,r+' − '+b+' = '+a];
+    var hl=function(k){return '<div class="hlines">'+ln.slice(0,k).join('<br>')+'</div>'};
+    S.push({v:hs,s:'Uchta son bitta uyda yashaydi. Tomdagi son — eng katta!'});
+    S.push({v:hs+hl(1),s:'Xonalardagi sonlarni qo\'shsak, tomdagi son chiqadi.'});
+    S.push({v:hs+hl(2),s:'Joyini almashtirsak ham javob o\'zgarmaydi!'});
+    S.push({v:hs+hl(3),s:'Ayirish: tomdan bitta xonani olsak, ikkinchisi qoladi.'});
+    S.push({v:hs+hl(4),s:'Hammasi bog\'liq! Qo\'shishni bilsang, ayirishni ham bilasan 🎓'});
+    rs=1;
+  }else{
+    var S1=ua+ub,c=S1>=10?1:0,T2=ta+tb+c,uu=S1%10;
+    S.push({v:two,s:'Bu safar yig\'indi 100 dan oshadi! 💯'});
+    S.push({v:bw(bl({t:ta+tb+c,u:uu,nt:c}))+an(ua+' + '+ub+' = '+S1+(c?' → 1 o\'nlik + '+uu+' birlik':' birlik')),s:'1-qadam: birliklarni qo\'shamiz'+(c?', 10 ta birlik o\'nlikka aylandi.':'.')});
+    S.push({v:bw(bl({t:T2,u:uu}))+an(ta+' + '+tb+(c?' + 1':'')+' = '+T2+' o\'nlik'),s:'2-qadam: o\'nliklarni qo\'shamiz.'});
+    S.push({v:bw(bl({h:1,t:T2-10,u:uu,nh:1}))+an('10 o\'nlik = 1 yuzlik 🟪 · 1 yuzlik, '+(T2-10)+' o\'nlik, '+uu+' birlik'),s:'3-qadam: 10 ta o\'nlik bitta yuzlikka aylanadi!'});
+    S.push({v:bw(bl({h:1,t:T2-10,u:uu}))+an(a+' + '+b+' = '+r),s:a+' + '+b+' = '+r+' 🎉'});
+    rs=4;
+  }
+  return {S:S,rs:rs};
+}
+function openAsLesson(n){
+  learnTop='as';learnN=n;
+  asL={n:n,ex:asEx(n),step:0,len:1};
+  $('#learnTitle').textContent='Dars '+n+': '+ASD[n].nm;
+  $('#actTitle').textContent=ASD[n].t;
+  $('#actTip').textContent=ASD[n].tip;
+  $('#rows').style.display='none';$('#hideBtn').style.display='none';
+  asRender();go('learn');
+}
+function asRender(){
+  var B=asBuild(asL.n,asL.ex),k=asL.step,s=B.S[k],e=asL.ex;
+  asL.len=B.S.length;
+  $('#act').innerHTML=s.v;
+  $('#frogEq').innerHTML=e.a+opStr(e.op)+e.b+' = '+(k>=B.rs?'<b>'+qAns(e)+'</b>':'?');
+  $('#frogChain').textContent=s.s;
+  $('#hopBtn').textContent=k>=asL.len-1?'🎉 Yangi misol 🔄':'Keyingi qadam ➡️';
+}
+function asNext(){
+  if(asL.step>=asL.len-1){asL.ex=asEx(asL.n);asL.step=0}else asL.step++;
+  asRender();
+}
+$$('#topicSeg button').forEach(function(b){b.addEventListener('click',function(){
+  DB.topic=b.getAttribute('data-t')==='as'?'as':'mul';save();refreshHome();
+})});
+/* ---- Tahlil: qo'shish-ayirish ---- */
+function anSeg(t){
+  return '<div class="seg topicSeg" id="anSeg"><button data-t="mul"'+(t==='mul'?' class="on"':'')+'>✖️ Karra jadval</button><button data-t="as"'+(t==='as'?' class="on"':'')+'>➕➖ Qo\'shish-ayirish</button></div>';
+}
+function anBind(){$$('#anSeg button').forEach(function(b){b.onclick=function(){openAnalysis(b.getAttribute('data-t'))}})}
+function openAnalysisAS(p){
+  var A=asd(p),L=lifeA(p),S=p.sessions.filter(function(x){return x.topic==='as'});
+  var C=0,W=0,n,o;
+  for(n=1;n<=8;n++){o=A.lv[n];if(o){C+=o.c;W+=o.w}}
+  var tot=C+W,acc=tot?Math.round(C/tot*100):0;
+  var h=anSeg('as')+'<div class="sec" style="text-align:center"><div style="font-size:46px">'+p.avatar+'</div><div style="font-size:24px">'+esc(p.name)+'</div><div style="font-size:16px;opacity:.75">'+p.age+' yosh · qo\'shish va ayirish hisoboti</div></div>';
+  h+='<div class="stat3"><div class="stat"><b>'+tot+'</b><span>jami javob</span></div><div class="stat"><b>'+acc+'%</b><span>to\'g\'ri</span></div><div class="stat"><b>'+Math.round(L.secs/60)+'</b><span>daqiqa o\'ynadi</span></div></div>';
+  h+='<div class="stat4"><div class="stat"><b>'+L.learn+'</b><span>o\'rganish</span></div><div class="stat"><b>'+L.practice+'</b><span>mashq</span></div><div class="stat"><b>'+L.contest+'</b><span>musobaqa</span></div><div class="stat"><b>'+L.champ+'</b><span>chempionat</span></div></div>';
+  if(!tot){
+    h+='<div class="sec tip"><h3>👋 Hali o\'ynalmagan</h3><ul><li>Bosh sahifada «➕➖ Qo\'shish-ayirish» ni tanlab, «O\'rganamiz» bo\'limidan boshlang.</li><li>Natijalar shu yerda paydo bo\'ladi.</li></ul></div>';
+    $('#anBody').innerHTML=h;anBind();go('analysis');return;
+  }
+  h+='<div class="sec"><h3>Turlar bo\'yicha natija</h3>';
+  var strong=[],weak=[];
+  for(n=1;n<=8;n++){
+    o=A.lv[n];var pc=o?pctOf(o):0,col=!o?'#d6dcf0':pc>=85?'#2fb468':pc>=65?'#ffb347':'#f25555';
+    if(o&&o.c+o.w>=5){if(pc>=85)strong.push(ASL[n].nm);else if(pc<70)weak.push(ASL[n].nm)}
+    h+='<div class="tb"><span class="l" style="width:136px;font-size:14px;white-space:nowrap">'+ASL[n].ic+' '+ASL[n].nm+'</span><div class="bar"><i style="width:'+(o?pc:0)+'%;background:'+col+'"></i></div><span class="p">'+(o?pc+'% ('+(o.c+o.w)+')':'—')+'</span></div>';
+  }
+  h+='</div>';
+  var good=[],bad=[],tips=[],learned=0,unl=[];
+  for(n=1;n<=8;n++){if(A.learn[n]&&A.learn[n].best>=8)learned++;else unl.push(n)}
+  var ch=chp(p,'as'),passed=0;
+  STAGES_AS.forEach(function(s){var r=ch.st[s.id];if(r&&r.passed)passed++});
+  if(strong.length)good.push('Yaxshi biladigan turlari: <b>'+strong.join(', ')+'</b>');
+  if(learned)good.push('O\'rganilgan darslar: <b>'+learned+' / 8</b>');
+  if(passed)good.push('Chempionatda o\'tilgan bosqichlar: <b>'+passed+' / '+STAGES_AS.length+'</b>');
+  if(ch.medal)good.push('Chempionat kubogi: <b>'+({gold:'🥇 oltin',silver:'🥈 kumush',bronze:'🥉 bronza'})[ch.medal]+'</b>');
+  if(acc>=85)good.push('Umumiy aniqlik yuqori: <b>'+acc+'%</b>');
+  if(!good.length)good.push('Hali yutuqlar yig\'ilmoqda — mashq qilishda davom eting!');
+  if(weak.length)bad.push('Qiyin turlar: <b>'+weak.join(', ')+'</b>');
+  var wk=Object.keys(A.miss).filter(function(k){return A.miss[k].w>0}).sort(function(x,y){var f=A.miss[x],g=A.miss[y];return (g.w-g.c*.5)-(f.w-f.c*.5)}).slice(0,5);
+  if(wk.length)bad.push('Ko\'p xato qilinadigan misollar: '+wk.map(function(k){var m=A.miss[k];return '<b>'+m.a+opStr(m.o)+m.b+'</b> ('+m.w+' xato)'}).join(', '));
+  if(acc<60)bad.push('Umumiy aniqlik past: <b>'+acc+'%</b>');
+  if(learned&&unl.length)bad.push('Hali o\'rganilmagan darslar: '+unl.map(function(x){return ASD[x].nm}).join(', '));
+  if(!bad.length)bad.push('Katta kamchiliklar yo\'q. Ajoyib!');
+  if(weak.length)tips.push('«O\'rganamiz» bo\'limida darslarni qayta ko\'ring va «Mashq»da shu turlarni takrorlang: <b>'+weak.join(', ')+'</b>.');
+  if(wk.length)tips.push('Qiyin misollarni kuniga 5 daqiqa mashq qiling — ilova ularni tez-tez so\'raydi.');
+  if(L.contest===0&&L.practice>0)tips.push('Mashqdan keyin «Musobaqa»da tezlikni sinab ko\'ring.');
+  if(!tips.length)tips.push('Har kuni 10 daqiqa mashq — eng yaxshi natija beradi.');
+  h+='<div class="sec good"><h3>🏅 Yutuqlar</h3><ul>'+good.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>';
+  h+='<div class="sec bad"><h3>🔎 Kamchiliklar</h3><ul>'+bad.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>';
+  h+='<div class="sec tip"><h3>💡 Tavsiya</h3><ul>'+tips.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>';
+  var names={learn:'📚 O\'rganish',practice:'✏️ Mashq',contest:'🏆 Musobaqa',champ:'🏅 Chempionat'};
+  var hist=S.slice(-8).reverse().map(function(s){
+    var lab=s.type==='champ'?s.n+'-bosqich':(s.type==='learn'?'Dars '+s.n:ASL[s.n].nm+(s.scope==='all'&&s.n>1?' gacha':''));
+    return '<div><span>'+names[s.type]+' · '+lab+'</span><span>'+s.correct+'/'+s.total+((s.type==='contest'||s.type==='champ')?' · '+s.score+' ball':'')+'</span></div><div style="background:none;padding:0 10px 4px;font-size:12px;opacity:.65;margin-top:-4px"><span>'+fmtDate(s.date)+'</span><span></span></div>';
+  }).join('');
+  h+='<div class="sec"><h3>🕒 So\'nggi o\'yinlar</h3><div class="hist">'+hist+'</div></div>';
+  $('#anBody').innerHTML=h;anBind();
+  go('analysis');
+}
+
 /* ---------- analysis ---------- */
 function pctOf(o){var t=o.c+o.w;return t?Math.round(o.c/t*100):0}
-function openAnalysis(){
+function openAnalysis(t){
   var p=cur();if(!p)return;
-  var S=p.sessions,L=life(p),learnS=L.learn,prS=L.practice,coS=L.contest,chS=L.champ;
+  t=(t==='mul'||t==='as')?t:TOPIC();
+  if(t==='as'){openAnalysisAS(p);return}
+  var S=p.sessions.filter(function(x){return x.topic!=='as'}),L=life(p),learnS=L.learn,prS=L.practice,coS=L.contest,chS=L.champ;
   var C=0,W=0,keys=Object.keys(p.facts);
   keys.forEach(function(k){C+=p.facts[k].c;W+=p.facts[k].w});
   var tot=C+W,acc=tot?Math.round(C/tot*100):0;
   var learned=[];for(var n=2;n<=9;n++){if(p.learn[n]&&p.learn[n].best>=8)learned.push(n)}
   var secs=L.secs;
-  var h='<div class="sec" style="text-align:center"><div style="font-size:46px">'+p.avatar+'</div><div style="font-size:24px">'+esc(p.name)+'</div><div style="font-size:16px;opacity:.75">'+p.age+' yosh · hisobot ota-onalar uchun</div></div>';
+  var h=anSeg('mul')+'<div class="sec" style="text-align:center"><div style="font-size:46px">'+p.avatar+'</div><div style="font-size:24px">'+esc(p.name)+'</div><div style="font-size:16px;opacity:.75">'+p.age+' yosh · hisobot ota-onalar uchun</div></div>';
   h+='<div class="stat3"><div class="stat"><b>'+tot+'</b><span>jami javob</span></div><div class="stat"><b>'+acc+'%</b><span>to\'g\'ri</span></div><div class="stat"><b>'+Math.round(secs/60)+'</b><span>daqiqa o\'ynadi</span></div></div>';
   h+='<div class="stat4"><div class="stat"><b>'+learnS+'</b><span>o\'rganish</span></div><div class="stat"><b>'+prS+'</b><span>mashq</span></div><div class="stat"><b>'+coS+'</b><span>musobaqa</span></div><div class="stat"><b>'+chS+'</b><span>chempionat</span></div></div>';
   if(!tot){
     h+='<div class="sec tip"><h3>👋 Hali o\'ynalmagan</h3><ul><li>Boshlash uchun «O\'rganamiz» bo\'limiga kiring.</li><li>Natijalar shu yerda paydo bo\'ladi.</li></ul></div>';
-    $('#anBody').innerHTML=h;go('analysis');return;
+    $('#anBody').innerHTML=h;anBind();go('analysis');return;
   }
   /* per-table bars */
   h+='<div class="sec"><h3>Jadvallar bo\'yicha natija</h3>';
@@ -961,7 +1266,7 @@ function openAnalysis(){
     return '<div><span>'+names[s.type]+' · '+(s.type==='champ'?s.n+'-bosqich':s.n+(s.type==='learn'?'':(s.scope==='all'?' gacha':' alohida')))+'</span><span>'+s.correct+'/'+s.total+((s.type==='contest'||s.type==='champ')?' · '+s.score+' ball':'')+'</span></div><div style="background:none;padding:0 10px 4px;font-size:12px;opacity:.65;margin-top:-4px"><span>'+fmtDate(s.date)+'</span><span></span></div>';
   }).join('');
   h+='<div class="sec"><h3>🕒 So\'nggi o\'yinlar</h3><div class="hist">'+hist+'</div></div>';
-  $('#anBody').innerHTML=h;
+  $('#anBody').innerHTML=h;anBind();
   go('analysis');
 }
 
@@ -1049,8 +1354,9 @@ function myRecord(p){
   var pts=0,games=0,C=0,W=0,stage=0;
   var T=getTot(p);pts=T.pts;games=T.games;
   Object.keys(p.facts).forEach(function(k){C+=p.facts[k].c;W+=p.facts[k].w});
+  if(p.as)Object.keys(p.as.lv).forEach(function(k){C+=p.as.lv[k].c;W+=p.as.lv[k].w});
   var c=p.champ;
-  if(c)STAGES.forEach(function(s){if(c.st[s.id]&&c.st[s.id].passed&&s.id>stage)stage=s.id});
+  if(c)STAGES_MUL.forEach(function(s){if(c.st[s.id]&&c.st[s.id].passed&&s.id>stage)stage=s.id});
   /* faqat ism, rasm va ballar yuboriladi: yosh, familiya, joylashuv yuborilmaydi */
   var r={name:String(p.name).slice(0,16),av:String(p.avatar).slice(0,8),pts:pts,games:games,acc:(C+W)?Math.round(C/(C+W)*100):0,stage:stage,lastSeen:{'.sv':'timestamp'}};
   if(c&&c.medal)r.medal=c.medal;
@@ -1166,9 +1472,16 @@ var ST_SEC=[14,13,12,11,10,9,8,7.5,7,6.5,6,5];
 var ST_MAX=[4,5,6,7,8,9,9,9,9,9,9,9];
 var ST_Q=[8,8,10,10,10,10,12,12,12,12,12,12];
 var STAGES=ST_NAMES.map(function(n,i){return {id:i+1,name:n,ic:ST_ICONS[i],max:ST_MAX[i],q:ST_Q[i],sec:ST_SEC[i],col:['green','blue','orange','purple','teal','pink'][i%6]}});
-function chp(p){if(!p.champ)p.champ={st:{},medal:'',played:0};return p.champ}
+var STAGES_MUL=STAGES;
+var AS_ST=[[[1],25,8,'o\'tishsiz qo\'shish'],[[1,2],24,8,'o\'tishsiz qo\'shish va ayirish'],[[1,2,3],22,10,'qo\'shishda o\'tish'],
+ [[1,2,3,4],20,10,'ayirishda o\'nlikdan qarz'],[[1,2,3,4,5],18,10,'aralash misollar'],[[1,2,3,4,5,6],16,10,'aralash, qiyinroq'],
+ [[7],15,12,'hamma misollar 99 gacha'],[[7],13,12,'hamma misollar 99 gacha'],[[7],11,12,'hamma misollar 99 gacha'],
+ [[8],22,10,'yig\'indi 100 dan oshadi'],[[7,8],16,12,'99 gacha va 100 dan oshadigan'],[[7,8],12,12,'99 gacha va 100 dan oshadigan']];
+var STAGES_AS=AS_ST.map(function(a,i){return {id:i+1,name:ST_NAMES[i],ic:ST_ICONS[i],lv:a[0],q:a[2],sec:a[1],desc:a[3],col:['green','blue','orange','purple','teal','pink'][i%6]}});
+function chp(p,t){t=t||TOPIC();var k=t==='as'?'champAS':'champ';if(!p[k])p[k]={st:{},medal:'',played:0};return p[k]}
 function stageScoreMax(s){return s.q*15}
 function openChamp(){
+  STAGES=TOPIC()==='as'?STAGES_AS:STAGES_MUL;
   var p=cur(),c=chp(p),h='';
   var total=0,all=true;
   STAGES.forEach(function(s){var r=c.st[s.id];if(r&&r.passed)total+=r.best;else all=false});
@@ -1178,7 +1491,7 @@ function openChamp(){
     var r=c.st[s.id],open=(s.id===1)||(c.st[s.id-1]&&c.st[s.id-1].passed);
     var state=!open?'🔒':(r&&r.passed?'✅ '+rep('⭐',r.stars||1):'▶');
     h+='<button class="stage bigbtn '+(open?s.col:'locked')+'" data-id="'+s.id+'" '+(open?'':'data-locked="1"')+'>'+
-      '<span class="ic">'+s.ic+'</span><span class="tx"><b>'+s.id+'-bosqich: '+s.name+'</b><small>2×2 dan '+s.max+'×'+s.max+' gacha · '+s.q+' ta misol · har biriga '+s.sec+' soniya</small>'+
+      '<span class="ic">'+s.ic+'</span><span class="tx"><b>'+s.id+'-bosqich: '+s.name+'</b><small>'+(s.desc||('2×2 dan '+s.max+'×'+s.max+' gacha'))+' · '+s.q+' ta misol · har biriga '+s.sec+' soniya</small>'+
       (r&&r.best?'<small>Eng yaxshi: '+r.best+' ball</small>':'')+'</span><span class="st">'+state+'</span></button>';
   });
   $('#stages').innerHTML=h;
@@ -1191,18 +1504,19 @@ function openChamp(){
 function startChamp(id){
   endTimers();
   var S=STAGES[id-1];
-  CG={S:S,q:0,correct:0,wrong:0,streak:0,best:0,score:0,input:'',cur:null,locked:true,deadline:0,timer:null,nt:null,over:false,used:{},t0:Date.now()};
+  CG={S:S,q:0,correct:0,wrong:0,streak:0,best:0,score:0,input:'',cur:null,locked:true,deadline:0,timer:null,nt:null,over:false,used:{},t0:Date.now(),topic:S.lv?'as':'mul',maxLen:(S.lv&&S.lv.indexOf(8)>=0)?3:2,lastKey:''};
   $('#cProg i').style.width='0%';
   go('cgame');cNext();
 }
 function cPick(){
   var p=cur(),S=CG.S,pool=[];
+  if(CG.topic==='as')return asPick(S.lv,CG.used,CG.lastKey,p);
   for(var a=2;a<=S.max;a++)for(var b=2;b<=S.max;b++){
     if(CG.used[a+'x'+b])continue;
     var w=weightFor(p,a,b);for(var i=0;i<w;i++)pool.push([a,b]);
   }
   if(!pool.length){CG.used={};return cPick()}
-  return pool[rnd(pool.length)];
+  var pc=pool[rnd(pool.length)];return {a:pc[0],b:pc[1]};
 }
 function cShow(){
   var el=$('#cAns');
@@ -1212,9 +1526,10 @@ function cShow(){
 function cNext(){
   if(!CG||CG.over)return;
   if(CG.q>=CG.S.q){cFinish();return}
-  var c=cPick();CG.used[c[0]+'x'+c[1]]=1;CG.cur={a:c[0],b:c[1]};
+  var c=cPick();CG.lastKey=qKey(c);CG.used[CG.lastKey]=1;CG.cur=c;
   CG.input='';CG.locked=false;
-  $('#cBox').innerHTML=c[0]+' × '+c[1]+' = ?';
+  $('#cBox').innerHTML=c.op?c.a+opStr(c.op)+c.b+' = ?':c.a+' × '+c.b+' = ?';
+  $('#cBox').style.fontSize=c.op?'40px':'';
   $('#cInfo').textContent=CG.S.id+'-bosqich · Savol '+(CG.q+1)+' / '+CG.S.q;
   $('#cProg i').style.width=(CG.q/CG.S.q*100)+'%';
   $('#cScore').textContent='⭐ '+CG.score;
@@ -1233,9 +1548,8 @@ function cTick(){
 function cAnswer(val){
   if(!CG||CG.locked||CG.over)return;
   CG.locked=true;if(CG.timer){clearInterval(CG.timer);CG.timer=null}
-  var p=cur(),q=CG.cur,right=q.a*q.b,ok=(val===right);
-  var key=Math.min(q.a,q.b)+'x'+Math.max(q.a,q.b);
-  var f=p.facts[key]||(p.facts[key]={c:0,w:0}),t=p.tables[q.a]||(p.tables[q.a]={c:0,w:0});
+  var p=cur(),q=CG.cur,right=qAns(q),ok=(val===right);
+  var rc=recFor(p,q),f=rc.f,t=rc.t;
   CG.q++;
   var el=$('#cAns');
   if(ok){
@@ -1246,6 +1560,7 @@ function cAnswer(val){
     CG.wrong++;CG.streak=0;f.w++;t.w++;
     el.className='ansBox bad';el.textContent=(val===null?'⏱ ':'')+'= '+right;Snd.wrong();cheer(BAD[rnd(BAD.length)]);
   }
+  rc.done();
   if(CG.best>(p.bestStreak||0))p.bestStreak=CG.best;
   save();$('#cScore').textContent='⭐ '+CG.score;
   CG.nt=setTimeout(function(){CG.nt=null;cNext()},ok?800:1500);
@@ -1253,7 +1568,7 @@ function cAnswer(val){
 function cFinish(){
   if(!CG||CG.over)return;
   CG.over=true;endTimers();
-  var p=cur(),c=chp(p),S=CG.S;
+  var p=cur(),c=chp(p,CG.topic),S=CG.S;
   var need=Math.ceil(S.q*.7),pass=CG.correct>=need;
   var pct=CG.correct/S.q,stars=pass?(pct>=1?3:pct>=.85?2:1):0;
   c.played++;
@@ -1269,7 +1584,7 @@ function cFinish(){
     if(!c.medal||rank[m]>rank[c.medal])c.medal=m;
     medal=m;
   }
-  sessAdd(p,{type:'champ',scope:'all',n:S.id,secs:0,date:Date.now(),correct:CG.correct,total:S.q,dur:Math.round((Date.now()-CG.t0)/1000),score:CG.score,best:CG.best});
+  sessAdd(p,{type:'champ',topic:CG.topic,scope:'all',n:S.id,secs:0,date:Date.now(),correct:CG.correct,total:S.q,dur:Math.round((Date.now()-CG.t0)/1000),score:CG.score,best:CG.best});
   save();onPush(p);
   resFrom='champ';
   var st='';for(var i=0;i<3;i++)st+=i<stars?'⭐':'☆';
@@ -1297,7 +1612,7 @@ function cFinish(){
     var k=b.getAttribute('data-k');
     if(k==='⌫')CG.input=CG.input.slice(0,-1);
     else if(k==='✔'){if(CG.input==='')return;cAnswer(parseInt(CG.input,10));return}
-    else if(CG.input.length<2)CG.input+=k;
+    else if(CG.input.length<(CG.maxLen||2))CG.input+=k;
     cShow();
   }});
 })();
